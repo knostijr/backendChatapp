@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat API Test</title>
+</head>
+<body>
+    <h1>Chat</h1>
+
+    <input id="name" placeholder="Dein Name">
+    <input id="message" placeholder="Nachricht">
+    <button onclick="sendMessage()">Senden</button>
+
+    <h2>Nachrichten:</h2>
+    <div id="messages"></div>
+
+    <script>
+        async function loadMessages() {
+            const response = await fetch("http://127.0.0.1:8000/api/chat/");
+            const data = await response.json();
+
+            document.getElementById("messages").innerHTML =
+                data.map(x => `<p><strong>${x.name}</strong>: ${x.message}</p>`).join("");
+        }
+
+        async function sendMessage() {
+            const name = document.getElementById("name").value;
+            const message = document.getElementById("message").value;
+
+            await fetch("http://127.0.0.1:8000/api/chat/", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name, message})
+            });
+
+            loadMessages();
+        }
+
+        loadMessages();
+    </script>
+</body>
+</html>
